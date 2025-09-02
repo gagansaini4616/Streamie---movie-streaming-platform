@@ -1,24 +1,43 @@
-import logo from './logo.svg';
+import { Outlet } from 'react-router-dom';
 import './App.css';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import MobileNavigation from './components/MobileNavigation';
+import axios from 'axios';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { setBannerData, setImageURL } from './store/movieoSlice';
 
 function App() {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [trendingRes, configRes] = await Promise.all([
+          axios.get('/trending/all/week'),
+          axios.get('/configuration'),
+        ]);
+
+        dispatch(setBannerData(trendingRes.data.results));
+        dispatch(setImageURL(configRes.data.images.secure_base_url + "original"));
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    };
+
+    fetchData();
+  }, [dispatch]);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <main className='pb-14 lg:pb-0'>
+      <Header />
+      <div className='min-h-[90vh]'>
+        <Outlet />
+      </div>
+      <Footer />
+      <MobileNavigation />
+    </main>
   );
 }
 
